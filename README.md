@@ -146,6 +146,7 @@ The relationship between these values is always:
 | `e`          | Open file in editor                 |
 | `ctrl+f`     | Toggle sample filter                |
 | `q / ctrl+c` | Quit                                |
+| `ctrl+m/g` | Switch sampling mode (Memory/Goroutines)                                |
 
 ## Flags
 

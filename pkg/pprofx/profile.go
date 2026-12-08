@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"slices"
+	"strconv"
 
 	"github.com/google/pprof/profile"
 )
@@ -53,6 +54,26 @@ func (l *Locations) Sort(desc bool, st SortType) ([]*Sample, error) {
 		sign = -1
 	}
 
+	defaultSort := func(compared int, a, b *Sample) int {
+		if compared != 0 {
+			return compared
+		}
+
+		compared = cmp.Compare(
+			a.Locations[0].Line[0].Function.Name,
+			b.Locations[0].Line[0].Function.Name,
+		)
+
+		if compared == 0 {
+			compared = cmp.Compare(
+				a.SampleID,
+				b.SampleID,
+			)
+		}
+
+		return compared
+	}
+
 	slices.SortFunc(
 		sorted,
 		func(a, b *Sample) int {
@@ -63,6 +84,8 @@ func (l *Locations) Sort(desc bool, st SortType) ([]*Sample, error) {
 				compared = cmp.Compare(
 					a.MemorySample.InUse, b.MemorySample.InUse,
 				)
+
+				compared = defaultSort(compared, a, b)
 			case AllocSort:
 				compared = cmp.Compare(
 					a.MemorySample.Alloc, b.MemorySample.Alloc,
@@ -86,7 +109,7 @@ func (l *Locations) Sort(desc bool, st SortType) ([]*Sample, error) {
 					)
 				}
 			default:
-				compared = 0
+				compared = defaultSort(0, a, b)
 			}
 
 			return compared * sign
@@ -139,6 +162,8 @@ func GenerateSampleID(locations []*profile.Location) SampleID {
 		}
 
 		locationsHash.Write([]byte(loc.Line[0].Function.Filename))
+		locationsHash.Write([]byte(loc.Line[0].Function.Name))
+		locationsHash.Write([]byte(strconv.Itoa(int(loc.Line[0].Line))))
 	}
 
 	return SampleID(locationsHash.Sum(nil))

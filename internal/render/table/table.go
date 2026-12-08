@@ -432,6 +432,10 @@ func clamp(v, low, high int) int {
 }
 
 func (m *Model) nextCursor(n int, up bool) (int, int) {
+	if len(m.rows) == 0 {
+		return 0, 0
+	}
+
 	maxAttempts := len(m.rows) - 1 - m.cursor
 	offsetMod := 1
 
@@ -441,7 +445,7 @@ func (m *Model) nextCursor(n int, up bool) (int, int) {
 	}
 
 	for i := 0; i <= maxAttempts; i++ {
-		cursor := clamp(m.cursor+(n*offsetMod), 0, len(m.rows)-1)
+		cursor := clamp(m.cursor+(n*offsetMod), 0, max(0, len(m.rows)-1))
 
 		if row := m.rows[cursor]; !row.Unselectable {
 			return cursor, n
