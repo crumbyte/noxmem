@@ -128,9 +128,9 @@ func DefaultKeyMap(s *Style) KeyMap {
 			),
 		),
 		Mode: key.NewBinding(
-			key.WithKeys("M", "G"),
+			key.WithKeys("ctrl+m", "ctrl+g"),
 			key.WithHelp(
-				s.BindKey().Render("M/G"),
+				s.BindKey().Render("ctrl+m/g"),
 				s.Help().Render("switch mode"),
 			),
 		),

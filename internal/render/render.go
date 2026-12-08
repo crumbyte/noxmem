@@ -23,6 +23,8 @@ import (
 	"charm.land/lipgloss/v2"
 )
 
+// Mode defines a custom type for a sample rendering mode. The sampling results
+// depends directly on the current active mode.
 type Mode string
 
 func (m Mode) String() string {
@@ -30,7 +32,12 @@ func (m Mode) String() string {
 }
 
 const (
-	Memory    Mode = "memory"
+	// Memory mode represents a memory sampling mode. In this mode only memory
+	// samples are rendered.
+	Memory Mode = "memory"
+
+	// Goroutine mode represents a goroutines sampling mode. In this mode only
+	// goroutines sampling data is rendered.
 	Goroutine Mode = "goroutine"
 )
 
@@ -186,11 +193,11 @@ func (vm *ViewModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 			_ = explore.Explore(vm.traceTable.SelectedFilename())
 		case key.Matches(msg, Bindings.Mode):
 			switch {
-			case msg.String() == "M":
+			case msg.String() == "ctrl+m":
 				vm.mode = Memory
 
 				vm.activeSamplesTable = vm.memorySamplesTable
-			case msg.String() == "G":
+			case msg.String() == "ctrl+g":
 				vm.mode = Goroutine
 
 				vm.activeSamplesTable = vm.goroutineSamplesTable
@@ -665,7 +672,7 @@ func (vm *ViewModel) renderStatusBar() string {
 			BGColor: sbStyle.TextBG,
 		},
 		{Content: "MODE", BGColor: sbStyle.ModeBG},
-		{Content: vm.mode.String(), BGColor: sbStyle.TextBG},
+		{Content: strings.ToUpper(vm.mode.String()), BGColor: sbStyle.TextBG},
 	}
 
 	vm.statusBar.Add(barItems)
